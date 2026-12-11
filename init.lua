@@ -44,7 +44,8 @@ require('packer').startup(function()
 
   -- MN additions.
   -- use { 'louchen1990/rainbow' }
-  use { 'p00f/nvim-ts-rainbow' }
+  -- use { 'p00f/nvim-ts-rainbow' }
+  use { 'HiPhish/rainbow-delimiters.nvim' }
   use { 'tpope/vim-surround' }
   use { 'rrethy/vim-hexokinase' }
   -- use {'rrethy/vim-hexokinase', run = 'cd ~/.local/share/nvim/site/pack/packer/start/vim-hexokinase && make hexokinase'}
@@ -133,28 +134,107 @@ vim.api.nvim_exec(
 -- Y yank until the end of line  (note: this is now a default on master)
 vim.api.nvim_set_keymap('n', 'Y', 'y$', { noremap = true })
 
+-- Rainbow delimiters.
+-- This module contains a number of default definitions.
+-- local rainbow_delimiters = require 'rainbow-delimiters'
+
+-- @type rainbow_delimiters.config
+-- require('rainbow-delimiters.setup').setup{}
+-- require('rainbow-delimiters.setup').setup {
+--   strategy = {
+--     [''] = rainbow_delimiters.strategy['global'],
+--     vim = rainbow_delimiters.strategy['local'],
+--   },
+--   query = {
+--     [''] = 'rainbow-delimiters',
+--     lua = 'rainbow-blocks',
+--   },
+--   priority = {
+--     [''] = 110,
+--     lua = 210,
+--   },
+--   highlight = {
+--     'RainbowDelimiterRed',
+--     'RainbowDelimiterYellow',
+--     'RainbowDelimiterBlue',
+--     'RainbowDelimiterOrange',
+--     'RainbowDelimiterGreen',
+--     'RainbowDelimiterViolet',
+--     'RainbowDelimiterCyan',
+--   },
+-- }
+
 --Map blankline
-vim.g.indent_blankline_char = '┊'
-vim.g.indent_blankline_filetype_exclude = { 'help', 'packer' }
-vim.g.indent_blankline_buftype_exclude = { 'terminal', 'nofile' }
-vim.g.indent_blankline_char_highlight = 'LineNr'
-vim.g.indent_blankline_show_trailing_blankline_indent = false
-vim.g.indent_blankline_show_first_indent_level = false
+-- vim.g.indent_blankline_char = '┊'
+-- vim.g.indent_blankline_filetype_exclude = { 'help', 'packer' }
+-- vim.g.indent_blankline_buftype_exclude = { 'terminal', 'nofile' }
+-- vim.g.indent_blankline_char_highlight = 'LineNr'
+-- vim.g.indent_blankline_show_trailing_blankline_indent = false
+-- vim.g.indent_blankline_show_first_indent_level = false
+-- local highlight = { "NonText", "Whitespace", char='▏'}
+-- local hooks = require "ibl.hooks"
+-- hooks.register(
+--   hooks.type.WHITESPACE,
+--   hooks.builtin.hide_first_space_indent_level
+-- )
+local highlight = { "NonText", "Whitespace", }
+require("ibl").setup {
+  indent = { highlight = highlight, char='▏'},
+  whitespace = {
+    highlight = hightlight,
+    remove_blankline_trail = true,
+  },
+  scope = {
+    enabled = true, show_end = false, show_exact_scope = true,
+    
+  },
+}
+
+-- local highlight = {
+--     "CursorColumn",
+--     "Whitespace",
+-- }
+-- require("ibl").setup {
+--     indent = { highlight = highlight, char = "" },
+--     whitespace = {
+--         highlight = highlight,
+--         remove_blankline_trail = false,
+--     },
+--     scope = { enabled = false },
+-- }
+
+-- require("ibl").setup()
 
 -- Gitsigns
+-- require('gitsigns').setup {
+--   signs = {
+--     add = { hl = 'GitGutterAdd', text = '+' },
+--     change = { hl = 'GitGutterChange', text = '~' },
+--     delete = { hl = 'GitGutterDelete', text = '_' },
+--     topdelete = { hl = 'GitGutterDelete', text = '‾' },
+--     changedelete = { hl = 'GitGutterChange', text = '~' },
+--   },
+-- }
 require('gitsigns').setup {
   signs = {
-    add = { hl = 'GitGutterAdd', text = '+' },
-    change = { hl = 'GitGutterChange', text = '~' },
-    delete = { hl = 'GitGutterDelete', text = '_' },
-    topdelete = { hl = 'GitGutterDelete', text = '‾' },
-    changedelete = { hl = 'GitGutterChange', text = '~' },
+    add = { text = '+' },
+    change = { text = '~' },
+    delete = { text = '_' },
+    topdelete = { text = '‾' },
+    changedelete = { text = '~' },
   },
 }
 
 -- Telescope
 require('telescope').setup {
   defaults = {
+    layout_config = {
+      horizontal = {
+        width = 0.99, -- % of the screen width
+        height = 0.90,
+        preview_width = 0.5, -- results | preview size %
+      },
+    },
     mappings = {
       i = {
         ['<C-u>'] = false,
@@ -164,9 +244,16 @@ require('telescope').setup {
   },
 }
 local km = vim.api.nvim_set_keymap
+
+-- Esc in insert mode (if kb tab cannot be re-assigned).
+km('i', 'kk', '<Esc>l', { noremap = true, silent = true })
+-- In neovim we can safely remap Esc to any key:
+-- nnoremap <Esc> <Tab>
+-- ALT+hjkL !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 --Add leader shortcuts
 km(
-    'n', '<leader><space>',
+    'n', '<leader>o',
     [[<cmd>lua require('telescope.builtin').buffers()<CR>]],
     { noremap = true, silent = true }
 )
@@ -217,6 +304,7 @@ require('nvim-treesitter.configs').setup {
   },
   indent = {
     enable = true,
+    disable = { "go" },
   },
   textobjects = {
     select = {
@@ -254,7 +342,6 @@ require('nvim-treesitter.configs').setup {
 }
 
 -- LSP settings
-local nvim_lsp = require 'lspconfig'
 local on_attach = function(_, bufnr)
   vim.api.nvim_buf_set_option(bufnr, 'omnifunc', 'v:lua.vim.lsp.omnifunc')
 
@@ -274,11 +361,11 @@ local on_attach = function(_, bufnr)
   km(bufnr, 'n', '<leader>ca', '<cmd>lua vim.lsp.buf.code_action()<CR>', opts)
   -- km(bufnr, 'v', '<leader>ca', '<cmd>lua vim.lsp.buf.range_code_action()<CR>', opts)
   km(bufnr, 'n', '<leader>e', '<cmd>lua vim.diagnostic.open_float()<CR>', opts)
-  km(bufnr, 'n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', opts)
-  km(bufnr, 'n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', opts)
-  km(bufnr, 'n', '<leader>q', '<cmd>lua vim.lsp.diagnostic.set_loclist()<CR>', opts)
+  km(bufnr, 'n', '[d', '<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>', opts)
+  km(bufnr, 'n', ']d', '<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<CR>', opts)
+  km(bufnr, 'n', '<leader>q', '<cmd>lua vim.diagnostic.setloclist()<CR>', opts)
   km(bufnr, 'n', '<leader>so', [[<cmd>lua require('telescope.builtin').lsp_document_symbols()<CR>]], opts)
-  vim.cmd [[ command! Format execute 'lua vim.lsp.buf.formatting()' ]]
+  vim.cmd [[ command! -buffer Format lua vim.lsp.buf.format() ]]
 end
 
 -- nvim-cmp supports additional completion capabilities
@@ -286,12 +373,29 @@ local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities = require('cmp_nvim_lsp').default_capabilities(capabilities)
 
 -- Enable the following language servers
-local servers = { 'clangd', 'rust_analyzer', 'pyright', 'tsserver' }
-for _, lsp in ipairs(servers) do
-  nvim_lsp[lsp].setup {
+local servers = { 'clangd', 'rust_analyzer', 'pyright', 'ts_ls', 'gopls' }
+local server_settings = {
+  pyright = {
+    settings = {
+      python = {
+        analysis = {
+          -- Override the unused-variable rule so it’s never reported
+          diagnosticSeverityOverrides = {
+            -- reportUnusedVariable = "none",
+            reportUnusedVariable = false,
+          },
+        },
+      },
+    },
+  },
+}
+
+for _, server in ipairs(servers) do
+  vim.lsp.config(server, vim.tbl_deep_extend('force', {
     on_attach = on_attach,
     capabilities = capabilities,
-  }
+  }, server_settings[server] or {}))
+  vim.lsp.enable(server)
 end
 
 -- Example custom server
@@ -302,6 +406,17 @@ end
 local runtime_path = vim.split(package.path, ';')
 table.insert(runtime_path, 'lua/?.lua')
 table.insert(runtime_path, 'lua/?/init.lua')
+
+vim.diagnostic.config({
+  virtual_lines = false,
+  virtual_text = {
+    spacing = 2,  -- how much space between code and text
+    prefix  = '●',  -- (optional) icon before the message
+    -- Only show warnings and errors as virtual text
+    -- severity = { min = vim.diagnostic.severity.WARN },
+  },
+  underline = false,
+})
 
 -- require('lspconfig').sumneko_lua.setup {
 --   cmd = { sumneko_binary, '-E', sumneko_root_path .. '/main.lua' },
@@ -401,9 +516,9 @@ require('nvim-autopairs').setup{}
 
 -- Tab settings (use `:h et` to see is it bound to the buffer).
 vim.opt.expandtab = true
-vim.opt.shiftwidth = 4
-vim.opt.softtabstop = 4
-vim.opt.tabstop = 4
+vim.opt.shiftwidth = 2
+vim.opt.softtabstop = 2
+vim.opt.tabstop = 2
 -- Set relative line numbers and no number.
 -- vim.wo.nonumber = true
 vim.api.nvim_command('set nonumber')
@@ -449,6 +564,29 @@ vim.api.nvim_exec(
   false
 )
 
+-- FE specifics.
+vim.api.nvim_exec(
+  [[
+  augroup FE
+    autocmd!
+    au BufNewFile,BufFilePre,BufRead *.html set filetype=htmldjango tw=80 fo+=t
+    au BufNewFile,BufFilePre,BufRead *.md set colorcolumn=80
+    au BufNewFile,BufFilePre,BufRead *.md set ts=2 softtabstop=2 expandtab
+  augroup end
+]],
+  false
+)
+
+vim.api.nvim_exec(
+  [[
+  augroup GoLang
+    autocmd!
+    au BufNewFile,BufFilePre,BufRead *.go set ts=4 softtabstop=4 sw=4 expandtab
+  augroup end
+]],
+  false
+)
+
 -- Folding with a tree-sitter.
 vim.opt.foldmethod = 'expr'
 vim.opt.foldexpr = 'nvim_treesitter#foldexpr()'
@@ -485,7 +623,8 @@ require('nvim-terminal').setup({
         width = 50,
 
         -- Height of the terminal
-        height = 15,
+        height = 47,
+        -- height = math.floor(vim.o.lines * 0.5),
     },
 
     -- keymap to disablesb all the default keymaps
@@ -523,16 +662,16 @@ require('nvim-terminal').setup({
 })
 
 -- nvim-ts-rainbow setup.
-require('nvim-treesitter.configs').setup {
-  rainbow = {
-    enable = true,
+-- require('nvim-treesitter.configs').setup {
+  -- rainbow = {
+    -- enable = true,
     -- Also highliht non-bracket delimiters like html tags, boolean or table.
-    extended_mode = true,
-    max_file_lines = nil, -- Do not enable for files with more than n lines
+    -- extended_mode = true,
+    -- max_file_lines = nil, -- Do not enable for files with more than n lines
     -- colors = {}, -- table of hex strings
     -- termcolors = {} -- table of colour name strings
-  }
-}
+  -- }
+-- }
 
 -- nvim-colorizer setup.
 -- require('colorizer').setup()
@@ -592,6 +731,7 @@ keymap('n', 'oo', "]<Space>", {})
 keymap('n', 'OO', "[<Space>", {})
 
 -- Comment in / out line.
+keymap('n', '<C-_>', 'gcc<Esc>', {}) -- ctrl + forward slash
 keymap('n', '<leader>/', 'gcc<Esc>', {})
 keymap('v', '<leader>/', 'gcc<Esc>', {})
 
@@ -600,23 +740,9 @@ keymap('n', '<leader>x', '<C-s><Plug>JupyterExecute', {})
 keymap('n', '<leader>X', '<C-s><Plug>JupyterExecuteAll', {})
 
 -- Toggle lsp diagnostics
-require'toggle_lsp_diagnostics'.init({{ start_on = false }})
--- require'toggle_lsp_diagnostics'.init()
--- nmap <leader>td <Plug>(toggle-lsp-diag)
+-- Commands are defined in after/plugin/lsp_diagnostics.lua, overriding the
+-- stale toggle-lsp-diagnostics.nvim commands on newer Neovim versions.
 keymap('n', '<leader>td',  '<cmd>ToggleDiag<CR>', {})
-
--- Test LSP highlighting remove underline (change to gray better.
-vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
- vim.lsp.diagnostic.on_publish_diagnostics, {
-   -- Enable underline, use default values
-   underline = false,
-   -- Enable virtual text only on Warning or above, override spacing to 2
-   virtual_text = {
-     spacing = 2,
-     severity_limit = "Warning",
-   },
- }
-)
 
 -- nvim-treesitter-context fine tune.
 require'treesitter-context'.setup{
@@ -840,8 +966,8 @@ vim.g.everforest_show_eob = 1
 vim.g.edge_transparent_background = 0
 
 -- Fine tune ayu.
-vim.cmd [[ let ayucolor="dark" ]]
--- vim.cmd [[ let ayucolor="mirage" ]]
+-- vim.cmd [[ let ayucolor="light" ]]
+vim.cmd [[ let ayucolor="mirage" ]]
 
 --Set statusbar
 vim.g.lightline = {
@@ -851,23 +977,24 @@ vim.g.lightline = {
   -- colorscheme = 'edge',
   -- colorscheme = 'PaperColor',
   -- colorscheme = 'ayu_light',
-  -- colorscheme = 'ayu_mirage',
+  colorscheme = 'ayu_mirage',
   -- colorscheme = 'onedark',
-  colorscheme = 'catppuccin',
+  -- colorscheme = 'catppuccin',
   active = { left = { { 'mode', 'paste' }, { 'gitbranch', 'readonly', 'filename', 'modified' } } },
   -- component_function = { gitbranch = 'fugitive#head' },
   component_function = { gitbranch = 'fugitive#Head' },
   -- component_function = { gitbranch = 'FugitiveHead' },
 }
 
--- vim.o.background = 'light'
-vim.o.background = 'dark'
+vim.o.background = 'light'
+-- vim.o.background = 'dark'
 -- vim.cmd [[colorscheme everforest]]
 -- vim.cmd [[colorscheme space-nvim]]
+vim.cmd [[colorscheme modus-operandi]]
 -- vim.cmd [[colorscheme edge]]
 -- vim.cmd [[colorscheme one-nvim]]
--- vim.cmd [[colorscheme modus-operandi]]
-vim.cmd [[colorscheme catppuccin]]
+-- vim.cmd [[colorscheme modus-vivendi]]
+-- vim.cmd [[colorscheme catppuccin]]
 -- vim.cmd [[colorscheme ayu]]
 
 -- Quick and dirty, dealing with error color (red->gray).

@@ -1,4 +1,3 @@
-after/
-plugin/
-spell/
+/plugin/
+spell/*.spl
 tags
